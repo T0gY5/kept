@@ -2,10 +2,10 @@
 
 ```mermaid
 flowchart LR
-    KP[Kept Photos / React] --> SB[Supabase:<br/>Auth, Postgres, Storage,<br/>Edge Functions, RPC]
-    KP --> GM[Google Gemini API<br/>GEMINI_API_KEY_2]
-    KP --> GH[GitHub:<br/>репозиторий, Issues, Wiki]
-    KP -.ішкі.-> PM[Тариф пен төлем контуры:<br/>app_settings, payment_mode,<br/>mock_set_plan]
+    KP["Kept Photos<br/>React"] --> SB["Supabase<br/>Auth, Postgres<br/>Storage, RPC<br/>Edge Functions"]
+    KP --> GM["Google Gemini API<br/>GEMINI_MODEL<br/>(ключ в секрете)"]
+    KP --> GH["GitHub<br/>репозиторий<br/>Issues, Wiki"]
+    KP -.ішкі.-> PM["Тариф пен төлем<br/>app_settings<br/>payment_mode<br/>mock_set_plan"]
 ```
 
 | Сыртқы тәуелділік | Не керек | Жауапты / көз | Растау күні (жорамал) | Нені бөгейді | Істен шықса, қосалқы жоспар | 
