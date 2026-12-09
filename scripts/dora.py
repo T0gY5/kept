@@ -4,7 +4,8 @@
     GH_TOKEN=...  GH_REPO=owner/repo  python scripts/dora.py
 
 Определения (см. docs/dora-definitions.md):
-  * развёртывание = успешный запуск workflow (по умолчанию ci.yml) на ветке main
+  * развёртывание = PR, влитый в main, у которого зелёный запуск workflow
+    (по умолчанию ci.yml). Прямые пуши в main не считаются.
   * неудачное изменение = в течение 24 часов после развёртывания влит PR с
     revert / hotfix / rollback в названии или с такой меткой
   * время восстановления = из docs/incidents.csv (opened,restored), а если файла
@@ -95,6 +96,14 @@ def main():
     if dep.empty:
         sys.exit(f"Нет успешных запусков {WORKFLOW} на ветке {BRANCH}.")
     prs = load_prs()
+
+    # Развёртывание = влитый в main PR, для которого есть зелёный прогон CI.
+    # (DEPLOY_MODE=ci вернёт старый режим: каждый зелёный прогон на main.)
+    if os.environ.get("DEPLOY_MODE", "pr") == "pr":
+        merged_shas = {p.get("merge_commit_sha") for p in prs}
+        dep = dep[dep["sha"].isin(merged_shas)].reset_index(drop=True)
+        if dep.empty:
+            sys.exit("Нет влитых PR с зелёным CI на main.")
 
     # --- время от первого коммита PR до развёртывания (lead time) ---
     lead_rows = []
