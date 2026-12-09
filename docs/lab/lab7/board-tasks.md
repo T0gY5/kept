@@ -101,7 +101,11 @@ order by schemaname, tablename, policyname;
 | storage    | objects      | files_own                          | PERMISSIVE  | ALL    | ((bucket_id = 'event-photos'::text) AND (((storage.foldername(name))[1] = (auth.uid())::text) OR (EXISTS ( SELECT 1<br>   FROM photos p<br>  WHERE ((p.storage_path = objects.name) AND (p.user_id = auth.uid()))))))                     |
 | storage    | objects      | files_private                      | RESTRICTIVE | ALL    | ((bucket_id <> 'event-photos'::text) OR ((storage.foldername(name))[1] = (auth.uid())::text) OR (EXISTS ( SELECT 1<br>   FROM photos p<br>  WHERE ((p.storage_path = objects.name) AND (p.user_id = auth.uid())))))                       |
 ---
+**Қорытынды:**
 
+SQL сұрауының нәтижесі жақсы: деректер қауіпсіздігі сақталған, әр қолданушы тек өз фотоларын, альбомдарын және файлдарын көре алады. Қажетті `RESTRICTIVE` саясаттар (`photos_private`, `albums_private`, `album_photos_private`, `files_private`) бар, ал «Public photos are viewable by everyone.» саясаты жойылған[cite: 2].
+
+Бірақ кестеде ескі және қайталанатын `PERMISSIVE` саясаттар қалған (мысалы, `photos` және `albums` кестелерінде). Кейін оларды тазалап, екінші аккаунт арқылы бөтен файлдарға қолжетімділікті тексеру керек[cite: 2].
 ## KP-18: Trivy және gitleaks: іске қосу және CI
 
 **Белгі:** RISK, risk-reserve
