@@ -12,7 +12,7 @@
 | Issue | Атауы | Иесі | Мерзім | Тәуекелдер / проблемдер | Резервтен сағат |
 | :--- | :--- | :--- | :--- | :--- | ---: |
 | KP-16 | `tag-photo` қауіпсіздігін күшейту | @T0gY5 | 2026-12-16 | I-01, I-02, I-03, R-06, R-07, T-02, T-04, T-06, T-08, T-11 | 7 |
-| KP-17 | Деректер құпиялығын және SQL-ді тазалау | @T0gY5 | 2026-12-16 (тексеру: 2026-12-11) | I-04, I-05, R-01, R-04, R-05, T-07, T-10, T-13 | 8 |
+| KP-17 | Деректер құпиялығын және SQL-ді тазалау | @T0gY5 | 2026-12-16 (тексеру: 2026-12-11) | I-04, I-05, I-09, I-10, R-01, R-04, R-05, T-07, T-10, T-13 | 8 |
 | KP-18 | Trivy және gitleaks: іске қосу және CI | @T0gY5 | 2026-12-10 (іске қосу), 2026-12-23 (CI) | I-07, R-02, R-17, T-14 | 4 |
 | KP-19 | Дербес деректер: келісім, саясат, аккаунтты өшіру | @T0gY5 | 2026-12-30 | I-06, I-08, R-08, R-09, R-10, T-09 | 10 |
 
@@ -45,7 +45,7 @@
 **Белгі:** RISK, risk-reserve
 **Иесі:** @T0gY5
 **Мерзім:** 2026-12-16. Базаны тексеру — 2026-12-11.
-**Байланысты:** KP-12 (ашық), I-04, I-05, R-01, R-04, R-05, STRIDE T-07, T-10, T-13
+**Байланысты:** KP-12 (ашық), I-04, I-05, I-09, I-10, R-01, R-04, R-05, STRIDE T-07, T-10, T-13
 
 **Не істеймін:**
 Базадағы саясаттарды тексеріп, ескі саясатты өшіремін, қауіпті SQL-ді тазалаймын, төлем режимін релиз алдындағы тексеру тізіміне қосамын.
@@ -61,7 +61,9 @@ order by schemaname, tablename, policyname;
 ```
 
 **Қабылдау критерийлері:**
-- [ ] Сұрау нәтижесінде «Public photos are viewable by everyone.» саясаты жоқ (бар болса, өшірілді).
+- [x] Сұрау нәтижесінде «Public photos are viewable by everyone.» саясаты жоқ (2026-12-09 тексерілді).
+- [ ] `profiles_read` (SELECT, `true`) шектелді: қолданушы тек өз профилін оқиды (I-09). Басқа қолданушы аты керек болса, тек қажетті баған view арқылы беріледі.
+- [ ] Қайталанатын permissive саясаттар өшірілді: әр кестеде бір permissive және бір restrictive қалды (I-10).
 - [ ] `photos`, `albums`, `album_photos` және `storage.objects` үшін restrictive саясат (`photos_private`, `albums_private`, `album_photos_private`, `files_private`) бар.
 - [ ] Екінші қолданушы аккаунтымен басқа адамның фотосын, альбомын және файлын ашу тесті өтті (0 нәтиже).
 - [ ] `drop table ... cascade` бар SQL файлдары `archive/` папкасына көшірілді және бірінші жолында ескерту бар, немесе `drop` жолы алынды. `grep -ri "drop table" --include=*.sql .` негізгі скрипттерде нәтиже бермейді.
@@ -101,11 +103,12 @@ order by schemaname, tablename, policyname;
 | storage    | objects      | files_own                          | PERMISSIVE  | ALL    | ((bucket_id = 'event-photos'::text) AND (((storage.foldername(name))[1] = (auth.uid())::text) OR (EXISTS ( SELECT 1<br>   FROM photos p<br>  WHERE ((p.storage_path = objects.name) AND (p.user_id = auth.uid()))))))                     |
 | storage    | objects      | files_private                      | RESTRICTIVE | ALL    | ((bucket_id <> 'event-photos'::text) OR ((storage.foldername(name))[1] = (auth.uid())::text) OR (EXISTS ( SELECT 1<br>   FROM photos p<br>  WHERE ((p.storage_path = objects.name) AND (p.user_id = auth.uid())))))                       |
 ---
-**Қорытынды:**
+**Қорытынды (2026-12-09):**
 
-SQL сұрауының нәтижесі жақсы: деректер қауіпсіздігі сақталған, әр қолданушы тек өз фотоларын, альбомдарын және файлдарын көре алады. Қажетті `RESTRICTIVE` саясаттар (`photos_private`, `albums_private`, `album_photos_private`, `files_private`) бар, ал «Public photos are viewable by everyone.» саясаты жойылған[cite: 2].
-
-Бірақ кестеде ескі және қайталанатын `PERMISSIVE` саясаттар қалған (мысалы, `photos` және `albums` кестелерінде). Кейін оларды тазалап, екінші аккаунт арқылы бөтен файлдарға қолжетімділікті тексеру керек[cite: 2].
+- Жақсы жағы: `photos`, `albums`, `album_photos` және `storage.objects` үшін қажетті `RESTRICTIVE` саясаттар бар (`photos_private`, `albums_private`, `album_photos_private`, `files_private`), «Public photos are viewable by everyone.» саясаты жоқ.
+- Табылған олқылық: `profiles_read` (PERMISSIVE, SELECT, `true`) барлық профильді оқуға ашады, ал `profiles` үшін restrictive саясаттар тек delete/insert/update-ті жабады. Бұл I-09 ретінде RAID-ке жазылды.
+- Қайталанатын `PERMISSIVE` саясаттар қалған (`photos`, `albums`, `album_photos`, `storage.objects`): I-10. `storage.objects` үшін `event-photos read` (SELECT, бүкіл бакет) өзі ашық, оны `files_private` жабады. Сондықтан екінші аккаунтпен тест міндетті.
+- Екінші аккаунтпен тест әлі өтпеген, сондықтан KP-17 ашық.
 ## KP-18: Trivy және gitleaks: іске қосу және CI
 
 **Белгі:** RISK, risk-reserve
@@ -117,12 +120,13 @@ SQL сұрауының нәтижесі жақсы: деректер қауіп�
 Екі сканерді іске қосып, нәтижені RAID-ке жазамын. Содан кейін оларды әр Pull Request-ке автоматтандырамын.
 
 **Қабылдау критерийлері:**
-- [ ] `gitleaks` бүкіл Git тарихында іске қосылды, нәтиже `scan-results.md`-ге жазылды.
-- [ ] `trivy fs` іске қосылды, әр HIGH/CRITICAL табылым RAID-ке проблема немесе тәуекел ретінде жазылды (скриншот жеткіліксіз).
-- [ ] Құпия табылса: кілт ауыстырылды (Gemini және/немесе Supabase), `tag-photo` қайта тесттен өтті, RAID-те проблема және шара жазылды.
+- [x] `gitleaks` бүкіл Git тарихында іске қосылды (2026-12-09, 129 коммит), нәтиже `scan-results.md`-ге жазылды.
+- [x] `trivy fs` іске қосылды (HIGH/CRITICAL 0, I-07-де жазылған), әр HIGH/CRITICAL табылым RAID-ке проблема немесе тәуекел ретінде жазылды (скриншот жеткіліксіз).
+- [x] Құпия табылмады (F-01 құпия емес), сондықтан кілт ауыстыру керек емес. Құпия табылса: кілт ауыстырылды (Gemini және/немесе Supabase), `tag-photo` қайта тесттен өтті, RAID-те проблема және шара жазылды.
 - [ ] Нәтиже есептері (`*-report.json`) `.gitignore`-да.
 - [ ] GitHub Actions workflow әр Pull Request-те Trivy және gitleaks іске қосады (ресми action-дар, нұсқасы бекітілген).
-- [ ] I-07 жабылды.
+- [x] I-07 жабылды.
+- [ ] `.gitleaksignore` ішіне F-01 fingerprint қосылды, `run_eval.mjs` кілтті `process.env`-тен оқиды.
 
 ---
 
