@@ -1,0 +1,887 @@
+{
+  "version": "2.1.2",
+  "summary": {
+    "title": "Kept Photos — tag-photo (STRIDE)",
+    "owner": "Рамазанқызы Тоғжан",
+    "description": "ИИ-тегтеу компонентінің STRIDE моделі",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Рамазанқызы Тоғжан"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "tag-photo деректер ағыны",
+        "diagramType": "STRIDE",
+        "placeholder": "",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.1.2",
+        "cells": [
+          {
+            "id": "d453133a-f2d9-4d5f-8b88-ac8b050eaad6",
+            "shape": "trust-boundary-box",
+            "position": {
+              "x": 20,
+              "y": 60
+            },
+            "size": {
+              "width": 240,
+              "height": 360
+            },
+            "attrs": {
+              "text": {
+                "text": "Қолданушы құрылғысы"
+              },
+              "body": {
+                "stroke": "#c0392b",
+                "strokeWidth": 2,
+                "strokeDasharray": "6 4",
+                "fill": "transparent"
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Қолданушы құрылғысы",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "0c7bf90d-0bc6-419d-97c8-e5a45755b56b",
+            "shape": "trust-boundary-box",
+            "position": {
+              "x": 330,
+              "y": 20
+            },
+            "size": {
+              "width": 560,
+              "height": 620
+            },
+            "attrs": {
+              "text": {
+                "text": "Supabase бұлты"
+              },
+              "body": {
+                "stroke": "#c0392b",
+                "strokeWidth": 2,
+                "strokeDasharray": "6 4",
+                "fill": "transparent"
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Supabase бұлты",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "d681c606-e918-43f7-9f02-99ffa201e3bd",
+            "shape": "trust-boundary-box",
+            "position": {
+              "x": 960,
+              "y": 160
+            },
+            "size": {
+              "width": 240,
+              "height": 240
+            },
+            "attrs": {
+              "text": {
+                "text": "Google (үшінші тарап)"
+              },
+              "body": {
+                "stroke": "#c0392b",
+                "strokeWidth": 2,
+                "strokeDasharray": "6 4",
+                "fill": "transparent"
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Google (үшінші тарап)",
+              "description": "",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            },
+            "zIndex": 3
+          },
+          {
+            "id": "06bc3dd1-9eb7-4372-b4da-14334c811bdb",
+            "shape": "actor",
+            "position": {
+              "x": 60,
+              "y": 200
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Браузер (React)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Actor",
+              "name": "Браузер (React)",
+              "description": "Фотоны 1024 px, JPEG 0,8, base64-ке айналдырады",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": []
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "7f0ad31a-4783-480b-8996-5656f98ba4b1",
+            "shape": "process",
+            "position": {
+              "x": 420,
+              "y": 60
+            },
+            "size": {
+              "width": 140,
+              "height": 140
+            },
+            "attrs": {
+              "text": {
+                "text": "Supabase Auth"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Process",
+              "name": "Supabase Auth",
+              "description": "Токенді тексереді",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "2e8bf9a4-356e-4fc4-93c0-e882cd6ea407",
+                  "title": "Пароль іріктеу",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "Пароль ең аз 6 таңба; шабуылшы пароль іріктейді. Мера ішінара: Supabase Auth шектеулері бар.",
+                  "mitigation": "Auth шектеулерін тексеру, пароль ұзындығын арттыру (R-16).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 3,
+                  "score": ""
+                }
+              ]
+            },
+            "zIndex": 5
+          },
+          {
+            "id": "5f6fbaf0-1e11-465b-8d53-a108fc15b044",
+            "shape": "process",
+            "position": {
+              "x": 420,
+              "y": 260
+            },
+            "size": {
+              "width": 140,
+              "height": 140
+            },
+            "attrs": {
+              "text": {
+                "text": "tag-photo (Edge Function)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Process",
+              "name": "tag-photo (Edge Function)",
+              "description": "Токен, лимит, Gemini сұрауы",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "43643ae1-7707-411e-870a-65ff7289c7da",
+                  "title": "Басқа адамның токенімен tag-photo шақыру",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "Біреу басқа қолданушының токенімен функцияны шақырады.",
+                  "mitigation": "auth.getUser(token) токенді сервер жағынан тексереді; токенсіз 401. JWT мерзімі қысқа.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1,
+                  "score": ""
+                },
+                {
+                  "id": "d91c4f4a-c88d-42d0-826b-a458f0eb4d4b",
+                  "title": "ИИ шақыру журналы жоқ",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Repudiation",
+                  "description": "Кім, қашан, қандай нәтижемен шақырғаны жазылмайды.",
+                  "mitigation": "user_id, күй, уақытты Edge Function логына жазу, фотосыз (KP-16).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 6,
+                  "score": ""
+                },
+                {
+                  "id": "edb91031-629f-4660-98da-9e1e4813c320",
+                  "title": "Қате мәтінімен ақпарат ағуы",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "catch блогы клиентке String(err) қайтарады.",
+                  "mitigation": "Жалпы қате клиентке, толық мәтін тек серверлік логқа (I-03, KP-16).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 8,
+                  "score": ""
+                },
+                {
+                  "id": "e1840f41-23e5-4c20-8b8f-80d0f9aa4e1c",
+                  "title": "Көп сұраныс және үлкен payload",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "Gemini квотасы немесе функция тоқтайды. Мера ішінара: тариф лимиті 3/50/300, timeout 25 с.",
+                  "mitigation": "Денеге өлшем шегі, жалпы сұраныс шегі (R-06, KP-16).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 11,
+                  "score": ""
+                },
+                {
+                  "id": "5c9ed32d-a2ee-406b-b307-b45e51a943b0",
+                  "title": "Gemini 503/429",
+                  "status": "Mitigated",
+                  "severity": "Low",
+                  "type": "Denial of service",
+                  "description": "Gemini уақытша қате береді.",
+                  "mitigation": "2 әрекет (1 с, 1,5 с үзіліс), қате болса refund_ai_generation.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 12,
+                  "score": ""
+                },
+                {
+                  "id": "6971f327-e604-4b48-93e1-8111cf4bd3fc",
+                  "title": "service_role кілті ағуы",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Кілт ағса, база RLS-сіз ашылады. Мера ішінара: кілт тек Edge ортасында.",
+                  "mitigation": "gitleaks тексеруі, кілт ағса ауыстыру (R-02, KP-18).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 14,
+                  "score": ""
+                }
+              ]
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "7c3933ed-2f73-4baa-b3c9-43a5e95f2722",
+            "shape": "store",
+            "position": {
+              "x": 680,
+              "y": 80
+            },
+            "size": {
+              "width": 180,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Postgres (RLS, RPC)"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Store",
+              "name": "Postgres (RLS, RPC)",
+              "description": "profiles, photos, albums, album_photos, app_settings",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": true,
+              "isSigned": false,
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "b06da8ad-c0f3-4d52-97a6-2c73235aee9c",
+                  "title": "Тариф пен есептегішті браузерден өзгерту",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Қолданушы profiles жолын өзгертіп лимитті айналып өтеді.",
+                  "mitigation": "protect_profile_billing триггері; refund_ai_generation тек service_role.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 5,
+                  "score": ""
+                },
+                {
+                  "id": "ab357b63-8d25-4309-86eb-ca7f183df768",
+                  "title": "Төлем жазбасы жоқ",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "mock_set_plan тарифті ауыстырады, төлем жазбасы жоқ.",
+                  "mitigation": "Нақты төлемде провайдер транзакциясы және сервер жағынан растау (R-01, KP-17).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 7,
+                  "score": ""
+                },
+                {
+                  "id": "e076c3ce-02d8-44ff-8dc9-30bab3d06465",
+                  "title": "mock_set_plan арқылы төлемсіз Pro",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "payment_mode = mock кезінде кез келген authenticated қолданушы тарифін өзгертеді.",
+                  "mitigation": "Релиз алдында payment_mode ≠ mock; тарифті тек сервер ауыстырады (R-01, KP-17).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 13,
+                  "score": ""
+                }
+              ]
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "97891977-6ca4-4b2c-86c4-c0d76b7f9684",
+            "shape": "store",
+            "position": {
+              "x": 680,
+              "y": 520
+            },
+            "size": {
+              "width": 180,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Storage event-photos"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Store",
+              "name": "Storage event-photos",
+              "description": "Жабық бакет, <user_id>/",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": true,
+              "isSigned": false,
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "528e0c23-4857-4ee5-af91-874d676257d0",
+                  "title": "Басқа қолданушы деректерін көру",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Ескі public саясат қалып қойса, restrictive саясатқа ғана сенеміз. Мера ішінара: RLS, жабық бакет.",
+                  "mitigation": "pg_policies тексеру, ескі саясатты өшіру (I-05, KP-17).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 10,
+                  "score": ""
+                }
+              ]
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "070dcdf2-5712-49fb-aed4-98b1193e7e6b",
+            "shape": "actor",
+            "position": {
+              "x": 1000,
+              "y": 230
+            },
+            "size": {
+              "width": 160,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Google Gemini API"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Actor",
+              "name": "Google Gemini API",
+              "description": "Фото мен промпт қабылдайды",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "524a2972-6fb7-4639-a4b3-887e953ef46e",
+                  "title": "Фото үшінші тарапқа (Google) кетеді",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Gemini тегін деңгейінде шарттар фото мазмұнын пайдалануға мүмкіндік беруі мүмкін. Мера ішінара: 1024 px көшірме, user_id жіберілмейді.",
+                  "mitigation": "Gemini тарифін тексеру, қолданушыға ескерту, келісім (R-10, KP-19).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 9,
+                  "score": ""
+                }
+              ]
+            },
+            "zIndex": 9
+          },
+          {
+            "id": "5a6d1d1d-2189-4641-9a89-7cb6b7d176b0",
+            "shape": "flow",
+            "source": {
+              "cell": "06bc3dd1-9eb7-4372-b4da-14334c811bdb"
+            },
+            "target": {
+              "cell": "7f0ad31a-4783-480b-8996-5656f98ba4b1"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "1. Кіру (почта, пароль)"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "1. Кіру (почта, пароль)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": []
+            },
+            "zIndex": 10
+          },
+          {
+            "id": "beb75a7f-ac2b-4a7b-8fd5-16374e1eeb8c",
+            "shape": "flow",
+            "source": {
+              "cell": "06bc3dd1-9eb7-4372-b4da-14334c811bdb"
+            },
+            "target": {
+              "cell": "5f6fbaf0-1e11-465b-8d53-a108fc15b044"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "2. JWT + imageBase64"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "2. JWT + imageBase64",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [
+                {
+                  "id": "f841f240-846b-4ab8-9d84-261cf04230de",
+                  "title": "CORS: Access-Control-Allow-Origin *",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Spoofing",
+                  "description": "Функция кез келген веб-сайттан шақырылады.",
+                  "mitigation": "Origin тізімімен шектеу (I-01, KP-16).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 2,
+                  "score": ""
+                },
+                {
+                  "id": "ebb9f166-47c3-47cb-9d48-4510c71bd492",
+                  "title": "imageBase64 тексерілмейді",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Сурет емес деректер, үлкен файл, суреттегі мәтін арқылы промпт манипуляциясы.",
+                  "mitigation": "Серверде өлшем (1,5 МБ ұсыныс) және JPEG белгісін тексеру (I-02, KP-16). Тегтер ≤ 5, қолмен түзету бар.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 4,
+                  "score": ""
+                }
+              ]
+            },
+            "zIndex": 11
+          },
+          {
+            "id": "f49ec7a6-a239-4893-96fc-d8f6645e4818",
+            "shape": "flow",
+            "source": {
+              "cell": "5f6fbaf0-1e11-465b-8d53-a108fc15b044"
+            },
+            "target": {
+              "cell": "7f0ad31a-4783-480b-8996-5656f98ba4b1"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "3. getUser(token)"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "3. getUser(token)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": []
+            },
+            "zIndex": 12
+          },
+          {
+            "id": "abf5a551-d7c2-46fd-8bf9-45863f5cd356",
+            "shape": "flow",
+            "source": {
+              "cell": "5f6fbaf0-1e11-465b-8d53-a108fc15b044"
+            },
+            "target": {
+              "cell": "7c3933ed-2f73-4baa-b3c9-43a5e95f2722"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "4. consume/refund RPC"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "4. consume/refund RPC",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": []
+            },
+            "zIndex": 13
+          },
+          {
+            "id": "b7a883d3-089e-4907-aca9-bfff5e3c53af",
+            "shape": "flow",
+            "source": {
+              "cell": "5f6fbaf0-1e11-465b-8d53-a108fc15b044"
+            },
+            "target": {
+              "cell": "070dcdf2-5712-49fb-aed4-98b1193e7e6b"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "5. Фото + промпт"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "5. Фото + промпт",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": []
+            },
+            "zIndex": 14
+          },
+          {
+            "id": "622696dd-d8a1-4e02-856c-b62df07d3fc1",
+            "shape": "flow",
+            "source": {
+              "cell": "070dcdf2-5712-49fb-aed4-98b1193e7e6b"
+            },
+            "target": {
+              "cell": "5f6fbaf0-1e11-465b-8d53-a108fc15b044"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "6. {tags}"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "6. {tags}",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": []
+            },
+            "zIndex": 15
+          },
+          {
+            "id": "45edf375-3dbf-4e31-9ffe-8581129a906b",
+            "shape": "flow",
+            "source": {
+              "cell": "5f6fbaf0-1e11-465b-8d53-a108fc15b044"
+            },
+            "target": {
+              "cell": "06bc3dd1-9eb7-4372-b4da-14334c811bdb"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "7. tags / қате"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "7. tags / қате",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": []
+            },
+            "zIndex": 16
+          },
+          {
+            "id": "9be37b80-7198-4da8-9672-c7f263ce422b",
+            "shape": "flow",
+            "source": {
+              "cell": "06bc3dd1-9eb7-4372-b4da-14334c811bdb"
+            },
+            "target": {
+              "cell": "97891977-6ca4-4b2c-86c4-c0d76b7f9684"
+            },
+            "vertices": [],
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "text": {
+                    "text": "8. Жүктеу, сұраулар (RLS)"
+                  }
+                }
+              }
+            ],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Flow",
+              "name": "8. Жүктеу, сұраулар (RLS)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": []
+            },
+            "zIndex": 17
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "",
+    "threatTop": 14
+  }
+}
