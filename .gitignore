@@ -34,3 +34,4 @@ __pycache__/
 # k6 binary & archive
 k6.zip
 k6-v0.49.0-windows-amd64/
+

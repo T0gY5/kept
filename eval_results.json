@@ -1,0 +1,94 @@
+[
+  {
+    "id": "img_01",
+    "file": "ebe21cb5a55a808b104f3d51c3ff96284bae5182.jpg",
+    "httpStatus": 200,
+    "latencyMs": 4948,
+    "errorText": null,
+    "expected_tags": [
+      "горы",
+      "закат",
+      "цветы",
+      "пейзаж",
+      "природа"
+    ],
+    "actual_tags": [
+      "горный пейзаж",
+      "цветы",
+      "закат",
+      "горы",
+      "природа"
+    ],
+    "expected_description": "Закат над горным склоном с розовыми цветами.",
+    "actual_description": "Поле ярко-розовых цветов раскинулось на фоне живописного горного заката.",
+    "metrics": {
+      "tagPrecision": 0.8,
+      "tagRecall": 0.8,
+      "validJsonAndFields": true,
+      "countOk": true,
+      "lowercaseOk": true,
+      "personRuleOk": true
+    }
+  },
+  {
+    "id": "img_02",
+    "file": "FunPic_20261009_202032648.jpg",
+    "httpStatus": 200,
+    "latencyMs": 9736,
+    "errorText": null,
+    "expected_tags": [
+      "человек",
+      "видеоигра",
+      "очки",
+      "цветы"
+    ],
+    "actual_tags": [
+      "аниме",
+      "персонаж",
+      "очки",
+      "глициния",
+      "сад"
+    ],
+    "expected_description": "Персонаж в очках и костюме на фоне цветов и огней.",
+    "actual_description": "Аниме персонаж в очках стоит в саду с глициниями на закате.",
+    "metrics": {
+      "tagPrecision": 0.2,
+      "tagRecall": 0.25,
+      "validJsonAndFields": true,
+      "countOk": true,
+      "lowercaseOk": true,
+      "personRuleOk": false
+    }
+  },
+  {
+    "id": "img_03",
+    "file": "images.jpg",
+    "httpStatus": 200,
+    "latencyMs": 3514,
+    "errorText": null,
+    "expected_tags": [
+      "кот",
+      "котик",
+      "кошка",
+      "полосатый кот",
+      "снег"
+    ],
+    "actual_tags": [
+      "кот",
+      "котик",
+      "дикая кошка",
+      "зеленые глаза",
+      "усы"
+    ],
+    "expected_description": "Полосатый кот крупным планом на белом снегу.",
+    "actual_description": "Кот с зелеными глазами смотрит прямо в камеру.",
+    "metrics": {
+      "tagPrecision": 0.4,
+      "tagRecall": 0.4,
+      "validJsonAndFields": true,
+      "countOk": true,
+      "lowercaseOk": true,
+      "personRuleOk": true
+    }
+  }
+]

@@ -1,79 +1,77 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "./supabaseClient";
 
-import Auth from "./components/Auth";
-import SetUsername from "./components/SetUsername"; 
-import Gallery  from "./components/Gallery"; 
+import AuthScreen from "./components/AuthScreen";
+import SetUsername from "./components/SetUsername";
+import Gallery from "./components/Gallery";
 
-import "./App.css"; 
-
+import "./App.css";
 
 export default function App() {
-  const [session, setSession] = useState(null); 
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  //Fetch or check profile existence
-  const loadUserProfile = async (userId) => {
-    const {data} = await supabase
-         .from("profiles")
-         .select("username")
-         .eq("id", userId)
-         .maybeSingle();
-
-    setProfile(data || null);
-    setLoading(false);      
-  };
-
-  //Logout: sign out, listener then creates a fresh anonymous session
-  const handleLogout = async () => {
-    setLoading(true);
-    setProfile(null);
-    await supabase.auth.signOut();
-  };
+  const [session, setSession] = useState(undefined); // undefined = ещё проверяем
+  const [account, setAccount] = useState(null); // { userId, profile, error }
 
   useEffect(() => {
-    //Auth state listener fires automatically on mount and evaluates the session
-    const {data: {subscription}} = supabase.auth.onAuthStateChange(async(_event, session) => {
-      setSession(session);
-
-      if (session) {
-        await loadUserProfile(session.user.id);
-
-      } else {
-        //If there's no session, automatically create an anonymous session
-        const {error} = await supabase.auth.signInAnonymously(); 
-
-        if (error) {
-          console.error("Could not sign in anonymously:", error.message); 
-          setLoading(false); 
-        }
-      }
+    // Колбэк НЕ async и без запросов к Supabase: иначе клиент может зависнуть
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
     });
+    return () => subscription.unsubscribe();
+  }, []);
 
-    return () => subscription.unsubscribe(); 
-  }, []); 
+  const userId = session?.user.id;
 
+  const loadProfile = useCallback(async (id) => {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("username")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) console.error("Ошибка загрузки профиля:", error);
+    setAccount({ userId: id, profile: data || null, error: Boolean(error) });
+  }, []);
 
-  if (loading) {
+  useEffect(() => {
+    if (userId) loadProfile(userId);
+    else setAccount(null);
+  }, [userId, loadProfile]);
+
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error("Ошибка выхода:", error);
+  };
+
+  const loadingScreen = (
+    <div className="loading-screen">
+      <div className="spinner"></div>
+      <p>Подождите...</p>
+    </div>
+  );
+
+  if (session === undefined) return loadingScreen;
+  if (!session) return <AuthScreen />;
+  if (account?.userId !== userId) return loadingScreen;
+
+  if (account.error) {
     return (
       <div className="loading-screen">
-        <div className="spinner"></div>
-        <p>Περίμενε...</p>
+        <p>Не удалось загрузить профиль.</p>
+        <button onClick={() => window.location.reload()}>Обновить</button>
       </div>
     );
   }
-  
-  //Render according to case: 
-  //1. First visit (no username and passcode yet)
-  if (session && !profile) {
-    return <SetUsername session={session} onProfileCreated={(newProf) => setProfile(newProf)}/>
+
+  // Старый аккаунт без почты и пароля
+  if (!session.user.user_metadata?.has_password) return <AuthScreen session={session} />;
+
+  if (!account.profile) {
+    return (
+      <SetUsername
+        session={session}
+        onProfileCreated={(profile) => setAccount({ userId, profile, error: false })}
+      />
+    );
   }
 
-  //2. Signed in and username exists
-  if (session && profile) {
-    return <Gallery session={session} profile={profile} onLogout={handleLogout}/>;
-  }
-
-  return null; 
+  return <Gallery session={session} profile={account.profile} onLogout={handleLogout} />;
 }

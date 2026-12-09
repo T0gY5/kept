@@ -1,0 +1,26 @@
+[
+  {
+    "id": "img_01",
+    "file": "ebe21cb5a55a808b104f3d51c3ff96284bae5182.jpg",
+    "has_person": false,
+    "is_animal": false,
+    "expected_tags": ["горы", "закат", "цветы", "пейзаж", "природа"],
+    "expected_description": "Закат над горным склоном с розовыми цветами."
+  },
+  {
+    "id": "img_02",
+    "file": "FunPic_20261009_202032648.jpg",
+    "has_person": true,
+    "is_animal": false,
+    "expected_tags": ["человек", "видеоигра", "очки", "цветы"],
+    "expected_description": "Персонаж в очках и костюме на фоне цветов и огней."
+  },
+  {
+    "id": "img_03",
+    "file": "images.jpg",
+    "has_person": false,
+    "is_animal": true,
+    "expected_tags": ["кот", "котик", "кошка", "полосатый кот", "снег"],
+    "expected_description": "Полосатый кот крупным планом на белом снегу."
+  }
+]
