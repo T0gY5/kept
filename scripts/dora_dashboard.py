@@ -1,46 +1,136 @@
+"""4 дашборда DORA (по одному на метрику) на основе файлов из data/, которые делает dora.py.
+
+Два способа запуска:
+    streamlit run scripts/dora_dashboard.py     # 4 вкладки в браузере
+    python scripts/dora_dashboard.py            # сохранит 4 PNG в docs/img/ (для скриншотов в Wiki)
+"""
 import os
-import pandas as pd
-import requests
+
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
 
-# Настройки подключения
-REPO = "ramazankyzytozan-dot/kept"
-token = os.environ.get("GH_TOKEN")
-headers = {"Authorization": f"Bearer {token}"} if token else {}
+DATA = "data"
+IMG = os.path.join("docs", "img")
 
-# Запрос к GitHub API за историей запусков
-url = f"https://api.github.com/repos/{REPO}/actions/runs"
-response = requests.get(url, headers=headers, params={"per_page": 100})
 
-if response.status_code == 200:
-    runs_data = response.json().get("workflow_runs", [])
-    if runs_data:
-        runs = pd.json_normalize(runs_data)
-        
-        # Фильтрация успешных деплоев на main
-        ok = runs[(runs["conclusion"] == "success") & (runs["head_branch"] == "main")].copy()
-        ok["created_at"] = pd.to_datetime(ok["created_at"])
-        ok = ok.sort_values("created_at")
-        
-        # Подготовка данных для графиков
-        ok['date'] = ok['created_at'].dt.date
-        deploy_counts = ok.groupby('date').size()
+def read(name, date_cols=()):
+    path = os.path.join(DATA, name)
+    if not os.path.exists(path):
+        return pd.DataFrame()
+    df = pd.read_csv(path)
+    for c in date_cols:
+        if c in df:
+            df[c] = pd.to_datetime(df[c], utc=True)
+    return df
 
-        # Строим график частоты развертываний
-        plt.figure(figsize=(10, 5))
-        deploy_counts.plot(kind='bar', color='skyblue', edgecolor='black')
-        plt.title('DORA Metrics: Частота развертываний (Deployment Frequency)')
-        plt.xlabel('Дата')
-        plt.ylabel('Количество успешных деплоев')
-        plt.grid(axis='y', linestyle='--', alpha=0.7)
-        plt.xticks(rotation=45)
-        plt.tight_layout()
-        
-        # Сохранение графика в файл для отчёта
-        plt.savefig('dora_deployments.png')
-        print("График успешно сохранен в файл dora_deployments.png!")
-        plt.show()
-    else:
-        print("Запусков не найдено.")
-else:
-    print(f"Ошибка запроса к API: {response.status_code}, {response.text}")
+
+def empty_fig(title):
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.text(0.5, 0.5, "Нет данных", ha="center", va="center", fontsize=14)
+    ax.set_title(title)
+    ax.axis("off")
+    return fig
+
+
+def fig_frequency(dep):
+    title = "1. Частота развёртываний (в неделю)"
+    if dep.empty:
+        return empty_fig(title)
+    s = dep.set_index("deployed_at").resample("W").size()
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(s.index.strftime("%d.%m"), s.values, color="#2F5597")
+    ax.set_title(title)
+    ax.set_xlabel("Неделя (конец)")
+    ax.set_ylabel("Развёртываний")
+    return fig
+
+
+def fig_lead(lead):
+    title = "2. Время от первого коммита до развёртывания (часы)"
+    if lead.empty:
+        return empty_fig(title)
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(lead["pr"].astype(str), lead["lead_hours"], color="#548235")
+    med = lead["lead_hours"].median()
+    ax.axhline(med, color="red", linestyle="--", label=f"Медиана: {med:.1f} ч")
+    ax.set_title(title)
+    ax.set_xlabel("Pull Request")
+    ax.set_ylabel("Часы")
+    ax.legend()
+    return fig
+
+
+def fig_failure(dep):
+    title = "3. Доля неудачных изменений (%)"
+    if dep.empty:
+        return empty_fig(title)
+    g = dep.set_index("deployed_at")["failed"].astype(float).resample("W").mean() * 100
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot(g.index.strftime("%d.%m"), g.values, marker="o", color="#C00000")
+    total = dep["failed"].mean() * 100
+    ax.axhline(total, color="gray", linestyle="--", label=f"Всего: {total:.1f}%")
+    ax.set_title(title)
+    ax.set_xlabel("Неделя (конец)")
+    ax.set_ylabel("%")
+    ax.set_ylim(bottom=0)
+    ax.legend()
+    return fig
+
+
+def fig_mttr(inc):
+    title = "4. Время восстановления (часы)"
+    if inc.empty:
+        return empty_fig(title)
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(inc["incident"].astype(str), inc["mttr_hours"], color="#BF8F00")
+    avg = inc["mttr_hours"].mean()
+    ax.axhline(avg, color="red", linestyle="--", label=f"Среднее: {avg:.1f} ч")
+    ax.set_title(title)
+    ax.set_xlabel("Инцидент")
+    ax.set_ylabel("Часы")
+    ax.legend()
+    return fig
+
+
+def build():
+    dep = read("deployments.csv", ("deployed_at", "restored_at"))
+    lead = read("lead_time.csv", ("first_commit", "merged_at", "deployed_at"))
+    inc = read("incidents_calc.csv", ("opened", "restored"))
+    return [
+        ("Частота развёртываний", "dora_1_frequency.png", fig_frequency(dep)),
+        ("Lead time", "dora_2_lead_time.png", fig_lead(lead)),
+        ("Неудачные изменения", "dora_3_failure_rate.png", fig_failure(dep)),
+        ("Время восстановления", "dora_4_mttr.png", fig_mttr(inc)),
+    ]
+
+
+def in_streamlit():
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+        return get_script_run_ctx() is not None
+    except Exception:
+        return False
+
+
+if in_streamlit():
+    import streamlit as st
+
+    st.set_page_config(page_title="DORA", layout="wide")
+    st.title("DORA: 4 метрики")
+    summary = os.path.join(DATA, "dora_summary.json")
+    if os.path.exists(summary):
+        st.json(pd.read_json(summary, typ="series").to_dict())
+    figs = build()
+    tabs = st.tabs([f[0] for f in figs])
+    for tab, (_, _, fig) in zip(tabs, figs):
+        with tab:
+            st.pyplot(fig)
+elif __name__ == "__main__":
+    os.makedirs(IMG, exist_ok=True)
+    for _, fname, fig in build():
+        fig.savefig(os.path.join(IMG, fname), dpi=130, bbox_inches="tight")
+        print("сохранено:", os.path.join(IMG, fname))
