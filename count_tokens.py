@@ -1,6 +1,7 @@
 import json
 import math
 import os
+
 import tiktoken
 from PIL import Image
 
@@ -76,3 +77,4 @@ print(f"Всего выходных токенов (ответы): {grand_output
 print(f"ОБЩИЙ РАСХОД ТОКЕНОВ: {grand_total}")
 if count > 0:
     print(f"Средний расход на 1 фото: {grand_total / count:.1f} токенов")
+    
