@@ -92,8 +92,15 @@ jobs:
         if: github.event_name == 'push'
         run: |
           docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
-          docker push "$IMAGE:${{ github.sha }}"
-          docker push "$IMAGE:latest"
+          # GHCR иногда обрывает соединение (EOF), поэтому пробуем до 3 раз
+          for tag in "${{ github.sha }}" latest; do
+            for attempt in 1 2 3; do
+              docker push "$IMAGE:$tag" && break
+              if [ "$attempt" = "3" ]; then exit 1; fi
+              echo "Попытка $attempt не удалась, повтор через 10 секунд"
+              sleep 10
+            done
+          done
 
   # Выпуск: GitHub Release с ссылкой на опубликованный образ.
   # environment: production создаёт запись о развёртывании на странице репозитория.
