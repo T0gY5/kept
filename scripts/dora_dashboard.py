@@ -119,7 +119,7 @@ def in_streamlit():
         from streamlit.runtime.scriptrunner import get_script_run_ctx
 
         return get_script_run_ctx() is not None
-    except Exception:
+    except Exception:  # noqa: BLE001
         return False
 
 
