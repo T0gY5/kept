@@ -200,7 +200,7 @@ def main():
         "days_window": DAYS,
         "period_start": str(first_d.date()),
         "period_end": str(last_d.date()),
-        "deployments": int(len(dep)),
+        "deployments": len(dep),
         "deployments_per_week": round(len(dep) / weeks, 2),
         "lead_time_median_hours": round(float(lead["lead_hours"].median()), 2),
         "change_failure_rate_pct": round(100 * float(dep["failed"].mean()), 1),
