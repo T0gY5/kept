@@ -70,8 +70,8 @@ jobs:
       - name: Сборка образа
         run: docker build -t "$IMAGE:${{ github.sha }}" .
 
-      # Проверка, что образ вообще запускается (в нём есть рабочий Python)
-        - name: Проверка запуска образа
+      # Проверка, что контейнер стартует и не падает сразу
+      - name: Проверка запуска образа
         run: |
           docker run -d --name app "$IMAGE:${{ github.sha }}"
           sleep 5
