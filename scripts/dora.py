@@ -95,7 +95,7 @@ def has_fix_word(text):
 
 
 def is_fix_pr(pr):
-    labels = {l["name"].lower() for l in pr.get("labels", [])}
+    labels = {label["name"].lower() for label in pr.get("labels", [])}
     return has_fix_word(pr.get("title")) or bool(labels & FIX_LABELS)
 
 
