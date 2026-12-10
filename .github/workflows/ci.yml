@@ -40,9 +40,54 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Проверка зависимостей на известные уязвимости.
+  # continue-on-error: найденные уязвимости не ломают весь CI, но видны в логе.
+  dependencies:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
+
   build:
     needs: [lint, test, secrets]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t app:${{ github.sha }} .
+
+  # DORA: считает 4 метрики по истории запусков и строит 4 графика.
+  # Запускается только после пуша в main и только если build прошёл.
+  dora:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas requests matplotlib
+      - name: Считаем метрики DORA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DEPLOY_WORKFLOW: ci.yml
+        run: python scripts/dora.py
+      - name: Строим графики
+        run: python scripts/dora_dashboard.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dora-dashboard
+          path: |
+            docs/img/dora_*.png
+            data/dora_summary.json
