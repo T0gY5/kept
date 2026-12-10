@@ -41,10 +41,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # Проверка зависимостей на известные уязвимости.
-  # continue-on-error: найденные уязвимости не ломают весь CI, но видны в логе.
+  # Теперь БЛОКИРУЮЩАЯ: если найдены уязвимости, задача красная и build не запускается.
   dependencies:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,17 +53,71 @@ jobs:
           pip install pip-audit
           pip-audit -r requirements.txt
 
+  # Сборка образа, проверка запуска и (только для push в main) публикация в GHCR.
   build:
     needs: [lint, test, secrets, dependencies]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t app:${{ github.sha }} .
+
+      # GHCR требует имя образа строчными буквами, а в имени репозитория могут быть заглавные
+      - name: Имя образа
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Сборка образа
+        run: docker build -t "$IMAGE:${{ github.sha }}" .
+
+      # Проверка, что образ вообще запускается (в нём есть рабочий Python)
+      - name: Проверка запуска образа
+        run: docker run --rm --entrypoint python "$IMAGE:${{ github.sha }}" --version
+
+      - name: Вход в GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Публикация образа
+        if: github.event_name == 'push'
+        run: |
+          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+
+  # Выпуск: GitHub Release с ссылкой на опубликованный образ.
+  # environment: production создаёт запись о развёртывании на странице репозитория.
+  release:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    environment:
+      name: production
+      url: ${{ steps.rel.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Создание релиза
+        id: rel
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          TAG="v${{ github.run_number }}.${{ github.run_attempt }}"
+          URL=$(gh release create "$TAG" \
+            --target "${{ github.sha }}" \
+            --title "Release $TAG" \
+            --notes "Образ: \`$IMAGE:${{ github.sha }}\`. Запуск: \`docker pull $IMAGE:${{ github.sha }}\`")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
 
   # DORA: считает 4 метрики по истории запусков и строит 4 графика.
-  # Запускается только после пуша в main и только если build прошёл.
   dora:
-    needs: build
+    needs: release
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
