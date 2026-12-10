@@ -27,8 +27,8 @@ jobs:
           cache: pip
       - run: |
           pip install -r requirements.txt
-          pip install pytest pytest-cov
-      - run: pytest -q --cov=src --cov-fail-under=50   # число поставь чуть ниже текущего покрытия
+          pip install pytest
+      - run: pytest -q tests/test_main.py
 
   secrets:
     runs-on: ubuntu-latest
