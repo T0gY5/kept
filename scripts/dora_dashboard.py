@@ -49,21 +49,23 @@ def fig_frequency(dep):
 
 
 def fig_lead(lead):
-    title = "2. Время от первого коммита до развёртывания (часы)"
+    title = "2. Время от коммита до развёртывания (минуты)"
     if lead.empty:
         return empty_fig(title)
+    lead = lead.copy()
+    lead["minutes"] = lead["lead_hours"] * 60
+    med = lead["minutes"].median()
     fig, ax = plt.subplots(figsize=(8, 4))
-    med = lead["lead_hours"].median()
-    if len(lead) > 20:  # много развёртываний: показываем медиану по неделям
-        w = lead.set_index("deployed_at")["lead_hours"].resample("W").median().dropna()
+    if len(lead) > 20:  # много коммитов: показываем медиану по неделям
+        w = lead.set_index("deployed_at")["minutes"].resample("W").median().dropna()
         ax.plot(w.index.strftime("%d.%m"), w.values, marker="o", color="#548235")
         ax.set_xlabel("Неделя (конец)")
     else:
-        ax.bar(lead["pr"].astype(str), lead["lead_hours"], color="#548235")
-        ax.set_xlabel("Развёртывание (коммит)")
-    ax.axhline(med, color="red", linestyle="--", label=f"Медиана: {med:.1f} ч")
+        ax.bar(lead["pr"].astype(str), lead["minutes"], color="#548235")
+        ax.set_xlabel("Коммит")
+    ax.axhline(med, color="red", linestyle="--", label=f"Медиана: {med:.1f} мин")
     ax.set_title(title)
-    ax.set_ylabel("Часы")
+    ax.set_ylabel("Минуты")
     ax.legend()
     return fig
 

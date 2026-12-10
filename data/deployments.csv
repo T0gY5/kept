@@ -6,4 +6,4 @@ run_id,sha,commit_time,message,deployed_at,url,failed,restored_at
 47688397232,4e18e003b80dcb81587915fa8365c456dda240b3,2026-12-06 18:57:21+00:00,Create poker_protocol.md,2026-12-06 18:57:45+00:00,https://github.com/T0gY5/kept/actions/runs/47688397232,False,
 47690756751,052603cb45d85bebec35c0bf68d0b614996dd74d,2026-12-06 19:19:44+00:00,Delete week6_monte_carlo (1).ipynb,2026-12-06 19:20:29+00:00,https://github.com/T0gY5/kept/actions/runs/47690756751,False,
 48265231533,7c69a97b3db6b9c8fb8a22e38f60b99a5e2849cf,2026-12-09 08:53:36+00:00,Add files via upload,2026-12-09 08:54:02+00:00,https://github.com/T0gY5/kept/actions/runs/48265231533,False,
-48552943030,65d2f50724c2f8f22460c8526bd699ea326fc30d,2026-12-10 13:08:01+00:00,DORA: метрики и дашборды,2026-12-10 13:08:53+00:00,https://github.com/T0gY5/kept/actions/runs/48552943030,False,
+48554581601,5769fdc49d4e71243414862301a8c862d80183fa,2026-12-10 13:16:46+00:00,"DORA: развёртывание = день с зелёным CI, пересчёт",2026-12-10 13:17:37+00:00,https://github.com/T0gY5/kept/actions/runs/48554581601,False,

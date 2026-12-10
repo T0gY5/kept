@@ -130,14 +130,28 @@ def main():
         sys.exit(f"За последние {DAYS} дн. нет развёртываний. Попробуйте DAYS=90.")
 
     # --- время от коммита до развёртывания (lead time) ---
-    lead = pd.DataFrame({
-        "pr": dep["sha"].str[:7],
-        "title": dep["message"],
-        "first_commit": dep["commit_time"],
-        "merged_at": dep["commit_time"],
-        "deployed_at": dep["deployed_at"],
-        "lead_hours": ((dep["deployed_at"] - dep["commit_time"]).dt.total_seconds() / 3600).clip(lower=0),
-    })
+    if MODE == "daily":
+        # каждый коммит ждёт развёртывания дня (последний зелёный прогон дня)
+        win = dep_all[dep_all["deployed_at"] >= cutoff].copy()
+        day = win["deployed_at"].dt.tz_convert(TZ).dt.date
+        day_deploy = win.groupby(day)["deployed_at"].transform("max")
+        lead = pd.DataFrame({
+            "pr": win["sha"].str[:7],
+            "title": win["message"],
+            "first_commit": win["commit_time"],
+            "merged_at": win["commit_time"],
+            "deployed_at": day_deploy,
+            "lead_hours": ((day_deploy - win["commit_time"]).dt.total_seconds() / 3600).clip(lower=0),
+        }).reset_index(drop=True)
+    else:
+        lead = pd.DataFrame({
+            "pr": dep["sha"].str[:7],
+            "title": dep["message"],
+            "first_commit": dep["commit_time"],
+            "merged_at": dep["commit_time"],
+            "deployed_at": dep["deployed_at"],
+            "lead_hours": ((dep["deployed_at"] - dep["commit_time"]).dt.total_seconds() / 3600).clip(lower=0),
+        })
 
     # --- неудачные изменения: события-исправления (коммиты и PR) ---
     fixes = []  # (время исправления, когда оно развёрнуто)
