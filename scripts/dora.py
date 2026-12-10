@@ -4,12 +4,17 @@
     GH_TOKEN=...  GH_REPO=owner/repo  python scripts/dora.py
 
 Определения (см. docs/dora-definitions.md):
-  * развёртывание = PR, влитый в main, у которого зелёный запуск workflow
-    (по умолчанию ci.yml). Прямые пуши в main не считаются.
-  * неудачное изменение = в течение 24 часов после развёртывания влит PR с
-    revert / hotfix / rollback в названии или с такой меткой
-  * время восстановления = из docs/incidents.csv (opened,restored), а если файла
-    нет, то от неудачного развёртывания до развёртывания с исправлением
+  * развёртывание = зелёный запуск workflow (по умолчанию ci.yml) на ветке main,
+    то есть код попал в main и прошёл проверки
+  * время от коммита до развёртывания = время зелёного прогона минус время коммита
+  * неудачное изменение = в течение 24 часов после развёртывания пошёл коммит или PR
+    со словом revert / hotfix / rollback / откат (список слов можно поменять FIX_WORDS)
+  * время восстановления = из docs/incidents.csv (opened,restored), а если файла нет,
+    то от неудачного развёртывания до развёртывания с исправлением
+
+Настройки через переменные окружения (необязательные):
+  DAYS=30  DEPLOY_WORKFLOW=ci.yml  DEPLOY_BRANCH=main  DEPLOY_MODE=ci|pr
+  FIX_WORDS=revert,hotfix,rollback,откат   INCIDENTS_CSV=docs/incidents.csv
 """
 import json
 import os
@@ -22,9 +27,11 @@ REPO = os.environ.get("GH_REPO", "")
 TOKEN = os.environ.get("GH_TOKEN", "")
 WORKFLOW = os.environ.get("DEPLOY_WORKFLOW", "ci.yml")
 BRANCH = os.environ.get("DEPLOY_BRANCH", "main")
+MODE = os.environ.get("DEPLOY_MODE", "ci")
+DAYS = int(os.environ.get("DAYS", "30"))
 INCIDENTS_CSV = os.environ.get("INCIDENTS_CSV", "docs/incidents.csv")
 FAIL_WINDOW_H = 24
-FIX_WORDS = ("revert", "hotfix", "rollback", "откат")
+FIX_WORDS = tuple(w.strip().lower() for w in os.environ.get("FIX_WORDS", "revert,hotfix,rollback,откат").split(",") if w.strip())
 FIX_LABELS = {"hotfix", "rollback", "revert"}
 OUT = "data"
 
@@ -60,12 +67,19 @@ def load_deployments():
         key="workflow_runs",
         params={"branch": BRANCH, "status": "success"},
     )
-    rows = [
-        {"run_id": r["id"], "sha": r["head_sha"], "deployed_at": ts(r["updated_at"]), "url": r["html_url"]}
-        for r in runs
-    ]
-    df = pd.DataFrame(rows, columns=["run_id", "sha", "deployed_at", "url"])
-    return df.sort_values("deployed_at").reset_index(drop=True)
+    rows = []
+    for r in runs:
+        hc = r.get("head_commit") or {}
+        rows.append({
+            "run_id": r["id"],
+            "sha": r["head_sha"],
+            "commit_time": ts(hc.get("timestamp") or r["created_at"]),
+            "message": (hc.get("message") or "").split("\n")[0],
+            "deployed_at": ts(r["updated_at"]),
+            "url": r["html_url"],
+        })
+    cols = ["run_id", "sha", "commit_time", "message", "deployed_at", "url"]
+    return pd.DataFrame(rows, columns=cols).sort_values("deployed_at").reset_index(drop=True)
 
 
 def load_prs():
@@ -73,10 +87,14 @@ def load_prs():
     return [p for p in pulls if p.get("merged_at")]
 
 
-def is_fix(pr):
-    title = (pr.get("title") or "").lower()
+def has_fix_word(text):
+    t = (text or "").lower()
+    return any(w in t for w in FIX_WORDS)
+
+
+def is_fix_pr(pr):
     labels = {l["name"].lower() for l in pr.get("labels", [])}
-    return any(w in title for w in FIX_WORDS) or bool(labels & FIX_LABELS)
+    return has_fix_word(pr.get("title")) or bool(labels & FIX_LABELS)
 
 
 def deployment_for(dep, sha, merged_at):
@@ -92,49 +110,51 @@ def main():
         sys.exit("Задайте переменные окружения GH_REPO (owner/repo) и GH_TOKEN.")
     os.makedirs(OUT, exist_ok=True)
 
-    dep = load_deployments()
-    if dep.empty:
+    dep_all = load_deployments()
+    if dep_all.empty:
         sys.exit(f"Нет успешных запусков {WORKFLOW} на ветке {BRANCH}.")
     prs = load_prs()
 
-    # Развёртывание = влитый в main PR, для которого есть зелёный прогон CI.
-    # (DEPLOY_MODE=ci вернёт старый режим: каждый зелёный прогон на main.)
-    if os.environ.get("DEPLOY_MODE", "pr") == "pr":
+    cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=DAYS)
+    dep = dep_all[dep_all["deployed_at"] >= cutoff].reset_index(drop=True)
+
+    if MODE == "pr":  # только влитые PR
         merged_shas = {p.get("merge_commit_sha") for p in prs}
         dep = dep[dep["sha"].isin(merged_shas)].reset_index(drop=True)
-        if dep.empty:
-            sys.exit("Нет влитых PR с зелёным CI на main.")
+    if dep.empty:
+        sys.exit(f"За последние {DAYS} дн. нет развёртываний. Попробуйте DAYS=90.")
 
-    # --- время от первого коммита PR до развёртывания (lead time) ---
-    lead_rows = []
+    # --- время от коммита до развёртывания (lead time) ---
+    lead = pd.DataFrame({
+        "pr": dep["sha"].str[:7],
+        "title": dep["message"],
+        "first_commit": dep["commit_time"],
+        "merged_at": dep["commit_time"],
+        "deployed_at": dep["deployed_at"],
+        "lead_hours": ((dep["deployed_at"] - dep["commit_time"]).dt.total_seconds() / 3600).clip(lower=0),
+    })
+
+    # --- неудачные изменения: события-исправления (коммиты и PR) ---
+    fixes = []  # (время исправления, когда оно развёрнуто)
+    for _, r in dep_all.iterrows():
+        if has_fix_word(r["message"]):
+            fixes.append((r["commit_time"], r["deployed_at"]))
     for pr in prs:
-        commits = gh(f"pulls/{pr['number']}/commits", {"per_page": 100})
-        first = min(ts(c["commit"]["author"]["date"]) for c in commits)
-        merged = ts(pr["merged_at"])
-        deployed = deployment_for(dep, pr.get("merge_commit_sha"), merged)
-        if pd.isna(deployed):
-            continue
-        lead_rows.append({
-            "pr": pr["number"], "title": pr["title"], "first_commit": first,
-            "merged_at": merged, "deployed_at": deployed,
-            "lead_hours": (deployed - first).total_seconds() / 3600,
-        })
-    lead = pd.DataFrame(lead_rows, columns=["pr", "title", "first_commit", "merged_at", "deployed_at", "lead_hours"])
+        if is_fix_pr(pr):
+            t = ts(pr["merged_at"])
+            fixes.append((t, deployment_for(dep_all, pr.get("merge_commit_sha"), t)))
 
-    # --- неудачные изменения ---
     dep["failed"] = False
     dep["restored_at"] = pd.Series([pd.NaT] * len(dep), dtype="datetime64[ns, UTC]")
-    for pr in prs:
-        if not is_fix(pr):
-            continue
-        t = ts(pr["merged_at"])
+    for t, restored in sorted(fixes, key=lambda x: x[0]):
         prev = dep[(dep["deployed_at"] < t) & ((t - dep["deployed_at"]) <= pd.Timedelta(hours=FAIL_WINDOW_H))]
         if prev.empty:
             continue
         idx = prev.index[-1]
+        if dep.loc[idx, "failed"]:
+            continue
         dep.loc[idx, "failed"] = True
-        fix_deploy = deployment_for(dep, pr.get("merge_commit_sha"), t)
-        dep.loc[idx, "restored_at"] = fix_deploy if not pd.isna(fix_deploy) else t
+        dep.loc[idx, "restored_at"] = restored if not pd.isna(restored) else t
 
     # --- время восстановления ---
     inc_rows = []
@@ -157,12 +177,15 @@ def main():
     first_d, last_d = dep["deployed_at"].min(), dep["deployed_at"].max()
     weeks = max((last_d - first_d).days / 7, 1)
     summary = {
+        "mode": MODE,
+        "days_window": DAYS,
         "period_start": str(first_d.date()),
         "period_end": str(last_d.date()),
         "deployments": int(len(dep)),
         "deployments_per_week": round(len(dep) / weeks, 2),
-        "lead_time_median_hours": round(float(lead["lead_hours"].median()), 2) if len(lead) else None,
+        "lead_time_median_hours": round(float(lead["lead_hours"].median()), 2),
         "change_failure_rate_pct": round(100 * float(dep["failed"].mean()), 1),
+        "failed_deployments": int(dep["failed"].sum()),
         "mttr_mean_hours": round(float(inc_df["mttr_hours"].mean()), 2) if len(inc_df) else None,
         "mttr_source": inc_df["source"].iloc[0] if len(inc_df) else None,
     }

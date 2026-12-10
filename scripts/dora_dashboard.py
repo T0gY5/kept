@@ -53,11 +53,16 @@ def fig_lead(lead):
     if lead.empty:
         return empty_fig(title)
     fig, ax = plt.subplots(figsize=(8, 4))
-    ax.bar(lead["pr"].astype(str), lead["lead_hours"], color="#548235")
     med = lead["lead_hours"].median()
+    if len(lead) > 20:  # много развёртываний: показываем медиану по неделям
+        w = lead.set_index("deployed_at")["lead_hours"].resample("W").median().dropna()
+        ax.plot(w.index.strftime("%d.%m"), w.values, marker="o", color="#548235")
+        ax.set_xlabel("Неделя (конец)")
+    else:
+        ax.bar(lead["pr"].astype(str), lead["lead_hours"], color="#548235")
+        ax.set_xlabel("Развёртывание (коммит)")
     ax.axhline(med, color="red", linestyle="--", label=f"Медиана: {med:.1f} ч")
     ax.set_title(title)
-    ax.set_xlabel("Pull Request")
     ax.set_ylabel("Часы")
     ax.legend()
     return fig
