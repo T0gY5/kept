@@ -4,8 +4,9 @@
     GH_TOKEN=...  GH_REPO=owner/repo  python scripts/dora.py
 
 Определения (см. docs/dora-definitions.md):
-  * развёртывание = зелёный запуск workflow (по умолчанию ci.yml) на ветке main,
-    то есть код попал в main и прошёл проверки
+  * развёртывание = день, когда в main попал код с зелёным запуском workflow
+    (по умолчанию ci.yml); за день считается одно развёртывание (последний зелёный прогон).
+    DEPLOY_MODE=ci считает каждый зелёный прогон, DEPLOY_MODE=pr только влитые PR
   * время от коммита до развёртывания = время зелёного прогона минус время коммита
   * неудачное изменение = в течение 24 часов после развёртывания пошёл коммит или PR
     со словом revert / hotfix / rollback / откат (список слов можно поменять FIX_WORDS)
@@ -13,7 +14,7 @@
     то от неудачного развёртывания до развёртывания с исправлением
 
 Настройки через переменные окружения (необязательные):
-  DAYS=30  DEPLOY_WORKFLOW=ci.yml  DEPLOY_BRANCH=main  DEPLOY_MODE=ci|pr
+  DAYS=30  DEPLOY_WORKFLOW=ci.yml  DEPLOY_BRANCH=main  DEPLOY_MODE=daily|ci|pr  TZ_NAME=Asia/Yekaterinburg
   FIX_WORDS=revert,hotfix,rollback,откат   INCIDENTS_CSV=docs/incidents.csv
 """
 import json
@@ -27,7 +28,8 @@ REPO = os.environ.get("GH_REPO", "")
 TOKEN = os.environ.get("GH_TOKEN", "")
 WORKFLOW = os.environ.get("DEPLOY_WORKFLOW", "ci.yml")
 BRANCH = os.environ.get("DEPLOY_BRANCH", "main")
-MODE = os.environ.get("DEPLOY_MODE", "ci")
+MODE = os.environ.get("DEPLOY_MODE", "daily")
+TZ = os.environ.get("TZ_NAME", "Asia/Yekaterinburg")
 DAYS = int(os.environ.get("DAYS", "30"))
 INCIDENTS_CSV = os.environ.get("INCIDENTS_CSV", "docs/incidents.csv")
 FAIL_WINDOW_H = 24
@@ -118,6 +120,9 @@ def main():
     cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=DAYS)
     dep = dep_all[dep_all["deployed_at"] >= cutoff].reset_index(drop=True)
 
+    if MODE == "daily":  # один день = одно развёртывание (последний зелёный прогон дня)
+        day = dep["deployed_at"].dt.tz_convert(TZ).dt.date
+        dep = dep.groupby(day, sort=True).tail(1).reset_index(drop=True)
     if MODE == "pr":  # только влитые PR
         merged_shas = {p.get("merge_commit_sha") for p in prs}
         dep = dep[dep["sha"].isin(merged_shas)].reset_index(drop=True)
